@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+build/
+dist/
+发布包/*.exe
+发布包/*.dmg
+.DS_Store
+*.log
+.venv/
+venv/
