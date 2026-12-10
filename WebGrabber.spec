@@ -47,35 +47,38 @@ a = Analysis(
 
 pyz = PYZ(a.pure)
 
-exe = EXE(
-    pyz,
-    a.scripts,
-    [],
-    exclude_binaries=True,
-    name=EXE_NAME,
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=False,
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-)
+IS_MAC = sys.platform == "darwin"
 
-coll = COLLECT(
-    exe,
-    a.binaries,
-    a.datas,
-    strip=False,
-    upx=False,
-    upx_exclude=[],
-    name=EXE_NAME,
-)
+if IS_MAC:
+    # macOS：onedir + BUNDLE，产出 .app（便于签名与 DMG 打包）
+    exe = EXE(
+        pyz,
+        a.scripts,
+        [],
+        exclude_binaries=True,
+        name=EXE_NAME,
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=False,
+        console=False,
+        disable_windowed_traceback=False,
+        argv_emulation=False,
+        target_arch=None,
+        codesign_identity=None,
+        entitlements_file=None,
+    )
 
-if sys.platform == "darwin":
+    coll = COLLECT(
+        exe,
+        a.binaries,
+        a.datas,
+        strip=False,
+        upx=False,
+        upx_exclude=[],
+        name=EXE_NAME,
+    )
+
     app = BUNDLE(
         coll,
         name=f"{APP_NAME}.app",
@@ -93,4 +96,27 @@ if sys.platform == "darwin":
             "LSApplicationCategoryType": "public.app-category.utilities",
             "NSHumanReadableCopyright": "Copyright © 2026 JohnJHZhang",
         },
+    )
+else:
+    # Windows：单文件 exe，产出 dist/WebGrabber.exe
+    exe = EXE(
+        pyz,
+        a.scripts,
+        a.binaries,
+        a.datas,
+        [],
+        name=EXE_NAME,
+        debug=False,
+        bootloader_ignore_signals=False,
+        strip=False,
+        upx=False,
+        upx_exclude=[],
+        runtime_tmpdir=None,
+        console=False,
+        disable_windowed_traceback=False,
+        argv_emulation=False,
+        target_arch=None,
+        codesign_identity=None,
+        entitlements_file=None,
+        icon=str(ROOT / "resources" / "app.ico") if (ROOT / "resources" / "app.ico").exists() else None,
     )
